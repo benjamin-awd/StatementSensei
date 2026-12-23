@@ -30,7 +30,7 @@ jobs:
     steps:
       # the default pull_request ref is the PR already merged into main
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
