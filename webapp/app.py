@@ -79,7 +79,10 @@ def process_files(uploaded_files: list[UploadedFile]) -> dict[str, ProcessedFile
             document = open_document(file)
             if document is None:
                 continue
-            cache[file.file_id] = parse_bank_statement(document)
+            parsed_file = parse_bank_statement(document)
+            if parsed_file is None:
+                continue
+            cache[file.file_id] = parsed_file
 
         processed_file = cache[file.file_id]
         show_notices(processed_file)

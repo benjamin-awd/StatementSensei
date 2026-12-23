@@ -7,6 +7,7 @@ from unittest.mock import patch
 from uuid import uuid4
 
 import pandas as pd
+import pymupdf
 import pytest
 from monopoly.statements import Transaction
 from streamlit.proto.Common_pb2 import FileURLs
@@ -167,6 +168,41 @@ def test_edits_kept_for_files_still_uploaded():
         assert list(state["df"]["description"]) == ["edited", create_df("b", file).loc[0, "description"]]
         update_transactions({"b": file})
         assert list(state["df"]["file_id"]) == ["b"]
+
+
+def scan(pages, *, blank=False):
+    """Turn pages into images, like a scanned statement with no text layer."""
+    scanned = pymupdf.open()
+    for page in pages:
+        new_page = scanned.new_page(width=page.rect.width, height=page.rect.height)
+        if not blank:
+            new_page.insert_image(new_page.rect, stream=page.get_pixmap(dpi=300).tobytes("png"))
+    return scanned.tobytes()
+
+
+def upload(content):
+    at = AppTest.from_file("../webapp/app.py", default_timeout=120).run()
+    at.file_uploader[0].set_value([("scanned.pdf", content, "application/pdf")]).run()
+    assert not at.exception
+    return at
+
+
+def test_scanned_statement_uses_ocr():
+    with pymupdf.open("tests/fixtures/example_statement.pdf") as statement:
+        at = upload(scan(statement))
+
+    expected = pd.read_csv("tests/fixtures/example_statement.csv")
+    # descriptions can differ slightly, but every amount and its sign has to survive
+    assert sorted(at.session_state["df"]["amount"]) == sorted(expected["amount"])
+    assert any("OCR" in warning.value for warning in at.warning)
+
+
+def test_scan_without_text_shows_an_error():
+    with pymupdf.open("tests/fixtures/example_statement.pdf") as statement:
+        at = upload(scan([statement[0]], blank=True))
+
+    assert "scanned.pdf" in at.error[0].value
+    assert "df" not in at.session_state
 
 
 def test_imports_this_checkout_over_an_installed_copy(tmp_path):

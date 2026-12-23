@@ -11,7 +11,7 @@ dependencies = [
     "pymupdf>=1.26.0",
     "monopoly-core==0.24.0",
     "pydantic-settings>=2.0.0",
-    "ocrmypdf>=16.10.2",
+    "ocrmypdf>=16.10.2,<17",
 ]
 name = "statement-sensei"
 version = "0.10.15"
