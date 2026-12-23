@@ -1,3 +1,13 @@
+# ruff: noqa: E402
+import sys
+from pathlib import Path
+
+# Streamlit Community Cloud also installs this package into site-packages, and only refreshes
+# that copy when the dependencies change. Import from this checkout, so the code always matches.
+ROOT = str(Path(__file__).resolve().parents[1])
+if sys.path[0] != ROOT:
+    sys.path.insert(0, ROOT)
+
 import pandas as pd
 import streamlit as st
 from monopoly.pdf import MissingPasswordError, PdfDocument

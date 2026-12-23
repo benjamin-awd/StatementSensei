@@ -1,5 +1,8 @@
 # pylint: disable=no-name-in-module
 import os
+import subprocess
+import sys
+from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -164,3 +167,22 @@ def test_edits_kept_for_files_still_uploaded():
         assert list(state["df"]["description"]) == ["edited", create_df("b", file).loc[0, "description"]]
         update_transactions({"b": file})
         assert list(state["df"]["file_id"]) == ["b"]
+
+
+def test_imports_this_checkout_over_an_installed_copy(tmp_path):
+    """Community Cloud keeps an old copy in site-packages after a code-only deploy."""
+    stale = tmp_path / "webapp"
+    stale.mkdir()
+    (stale / "__init__.py").touch()
+    (stale / "helpers.py").write_text("raise ImportError('stale copy')")
+    app_path = Path("webapp/app.py").resolve()
+    script = f"import runpy; runpy.run_path({str(app_path)!r}); import webapp.helpers; print(webapp.helpers.__file__)"
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip().endswith(str(app_path.parent / "helpers.py"))
