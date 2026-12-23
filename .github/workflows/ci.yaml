@@ -17,10 +17,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pdftotext
+      - name: Install pdftotext and OCR tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libpoppler-cpp-dev pkg-config
+          sudo apt-get install -y build-essential libpoppler-cpp-dev pkg-config tesseract-ocr ghostscript
 
       - name: Install uv
         uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2

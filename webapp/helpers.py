@@ -4,9 +4,11 @@ import pandas as pd
 import streamlit as st
 from monopoly.banks import BankDetector, banks
 from monopoly.generic import GenericBank
+from monopoly.generic.generic import GenericParserError
 from monopoly.pdf import MissingOCRError, PdfDocument, PdfParser
 from monopoly.pipeline import Pipeline
-from monopoly.statements.base import SafetyCheckError
+from monopoly.statements import NoTransactionsFoundError
+from monopoly.statements.base import BaseStatement, SafetyCheckError
 from pydantic import SecretStr
 
 from webapp.models import Notice, ProcessedFile, TransactionMetadata
@@ -14,37 +16,54 @@ from webapp.models import Notice, ProcessedFile, TransactionMetadata
 NOTICE_ICONS = {"error": "❗", "warning": "⚠️"}
 
 
-def build_pipeline(document: PdfDocument, password: str | None = None) -> tuple[Pipeline, PdfParser]:
+def extract_statement(document: PdfDocument, password: str | None = None) -> tuple[Pipeline, PdfParser, BaseStatement]:
     analyzer = BankDetector(document)
     bank = analyzer.detect_bank(banks) or GenericBank
     parser = PdfParser(bank, document)
     pipeline = Pipeline(parser, passwords=[SecretStr(password)])
-    return pipeline, parser
-
-
-def parse_bank_statement(document: PdfDocument, password: str | None = None) -> ProcessedFile:
-    try:
-        pipeline, parser = build_pipeline(document, password)
-    except MissingOCRError:
-        st.info(f"No text found - {document.name}. Attempting to apply OCR.")
-        with st.spinner(f"Adding OCR layer for {document.name}"):
-            analyzer = BankDetector(document)
-            bank = analyzer.detect_bank(banks) or GenericBank
-            # certain PDFs have strange formats that can break the OCR,
-            # so they need to be cropped before further processing
-            if cropbox := bank.pdf_config.page_bbox:
-                for page in document:
-                    page.set_cropbox(cropbox)
-
-            document = PdfParser.apply_ocr(document)
-            pipeline, parser = build_pipeline(document, password)
-
     # skip initial safety check, and handle it outside the pipeline
     # so that we can raise a warning and still show transactions
-    statement = pipeline.extract(safety_check=False)
+    return pipeline, parser, pipeline.extract(safety_check=False)
+
+
+def add_ocr(document: PdfDocument) -> PdfDocument:
+    name = document.name
+    st.info(f"No text found - {name}. Attempting to apply OCR.")
+    with st.spinner(f"Adding OCR layer for {name}"):
+        analyzer = BankDetector(document)
+        bank = analyzer.detect_bank(banks) or GenericBank
+        # certain PDFs have strange formats that can break the OCR,
+        # so they need to be cropped before further processing
+        if cropbox := bank.pdf_config.page_bbox:
+            for page in document:
+                page.set_cropbox(cropbox)
+
+        document = PdfParser.apply_ocr(document)
+    document._name = name
+    return document
+
+
+def parse_bank_statement(document: PdfDocument, password: str | None = None) -> ProcessedFile | None:
+    # the text is only read during extraction, so that's where a scanned statement fails
+    notices = []
+    try:
+        pipeline, parser, statement = extract_statement(document, password)
+    except MissingOCRError:
+        document = add_ocr(document)
+        try:
+            pipeline, parser, statement = extract_statement(document, password)
+        except (MissingOCRError, GenericParserError, NoTransactionsFoundError):
+            st.error(f"Couldn't find any transactions in {document.name}, even with OCR")
+            return None
+        notices.append(
+            Notice(
+                "warning",
+                f"{document.name} was read with OCR, so some transactions may be missing or wrong. Please review them",
+            )
+        )
+
     bank_name = parser.bank.__name__
 
-    notices = []
     if statement.config.safety_check:
         try:
             statement.perform_safety_check()
