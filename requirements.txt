@@ -65,7 +65,7 @@ jsonschema-specifications==2025.9.1
     # via jsonschema
 lxml==6.2.1
     # via pikepdf
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via jinja2
@@ -116,7 +116,7 @@ pdftotext==4.0.0
     # via
     #   monopoly-core
     #   statement-sensei
-pikepdf==10.18.4
+pikepdf==10.18.5
     # via
     #   img2pdf
     #   ocrmypdf
@@ -133,7 +133,7 @@ pluggy==1.7.0
     # via
     #   ocrmypdf
     #   pytest
-protobuf==7.37.0
+protobuf==7.37.1
     # via
     #   onnxruntime
     #   streamlit
@@ -156,25 +156,25 @@ pydantic-settings==2.16.4
     #   statement-sensei
 pydeck==0.9.4
     # via streamlit
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   pytest
     #   rich
-pymupdf==2.2
+pymupdf==2.3
     # via
     #   monopoly-core
     #   pymupdf-layout
     #   pymupdf4llm
     #   statement-sensei
-pymupdf-layout==2.2
+pymupdf-layout==2.3
     # via
     #   pymupdf
     #   pymupdf4llm
-pymupdf4llm==2.2
+pymupdf4llm==2.3
     # via
     #   pymupdf
     #   pymupdf-layout
-pypdfium2==5.15.2
+pypdfium2==5.16.0
     # via ocrmypdf
 pytest==9.2.0
 python-dateutil==4.0.0
@@ -183,18 +183,18 @@ python-dateutil==4.0.0
     #   pandas
 python-dotenv==1.2.4
     # via pydantic-settings
-python-multipart==0.0.34
+python-multipart==0.0.37
     # via streamlit
 pytz==2026.6
     # via dateparser
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via pymupdf
 referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
     #   pikepdf
-regex==2026.12.10
+regex==2026.12.19
     # via dateparser
 requests==2.34.2
     # via streamlit
@@ -204,9 +204,9 @@ rpds-py==2026.9.1
     # via
     #   jsonschema
     #   referencing
-starlette==1.10.0
+starlette==1.11.2
     # via streamlit
-streamlit==1.68.0
+streamlit==1.69.0
     # via statement-sensei
 strenum==0.5.0
     # via monopoly-core
@@ -214,7 +214,7 @@ tabulate==0.10.0
     # via
     #   monopoly-core
     #   pymupdf
-tqdm==4.70.1
+tqdm==4.70.2
     # via monopoly-core
 typing-extensions==4.16.0
     # via
@@ -241,11 +241,11 @@ tzlocal==5.4.5
     # via dateparser
 uharfbuzz==0.57.0
     # via ocrmypdf
-urllib3==2.8.0
+urllib3==2.8.1
     # via requests
-uvicorn==0.57.0
+uvicorn==0.58.0
     # via streamlit
-watchdog==7.1.1 ; sys_platform != 'darwin'
+watchdog==7.1.1 ; sys_platform != 'emscripten'
     # via streamlit
 websockets==17.4
     # via streamlit

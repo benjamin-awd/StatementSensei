@@ -5,7 +5,7 @@ authors = [
 
 requires-python = ">=3.11,<3.14"
 dependencies = [
-    "streamlit>=1.51.0",
+    "streamlit>=1.69.0",
     "plotly>=6.1.2",
     "pdftotext>=3.0.0",
     "pymupdf>=1.26.0",
