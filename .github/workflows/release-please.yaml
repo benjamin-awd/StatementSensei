@@ -38,10 +38,9 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Streamlit Community Cloud installs from requirements.txt, whose last line
-  # (`.`) installs the webapp from the repo root. This job regenerates
-  # requirements.txt and the supported-banks list on the release PR branch,
-  # so the commit that gets tagged already carries them.
+  # Streamlit Community Cloud installs from uv.lock, which also records the
+  # app's own version. This job updates uv.lock and the supported-banks list
+  # on the release PR branch, so the commit that gets tagged already carries them.
   release-artifacts:
     needs: release-please
     if: needs.release-please.outputs.prs_created == 'true'
@@ -73,9 +72,9 @@ jobs:
         if: steps.check.outputs.current != 'true'
         run: uv run --no-project --with requests python .github/hooks/update_supported_banks.py
 
-      - name: Regenerate requirements.txt
+      - name: Update uv.lock
         if: steps.check.outputs.current != 'true'
-        run: .github/hooks/include_webapp_in_requirements.sh
+        run: uv lock --upgrade
 
       - name: Commit and push the artifacts
         if: steps.check.outputs.current != 'true'
@@ -87,7 +86,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add requirements.txt README.md webapp/constants.py
+          git add uv.lock README.md webapp/constants.py
           if git diff --cached --quiet; then
             echo "Artifacts are unchanged"
             exit 0

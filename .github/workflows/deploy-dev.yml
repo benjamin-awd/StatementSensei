@@ -10,9 +10,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+# Let a running check finish, so one PR's deploy doesn't fail another PR's checks
 concurrency:
   group: deploy-dev
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
