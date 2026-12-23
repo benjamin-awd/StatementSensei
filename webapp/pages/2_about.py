@@ -5,6 +5,7 @@ from importlib.metadata import version
 
 import streamlit as st
 
+from webapp.analytics import analytics_token
 from webapp.build import BUILD_SHA
 from webapp.constants import SUPPORTED_BANKS
 
@@ -96,6 +97,17 @@ with faq_tab:
     If you'd rather not upload statements anywhere, you can run monopoly locally.
     """
     )
+
+    if analytics_token():
+        st.markdown(
+            """
+        ### Does this app track me?
+        This site counts page views with
+        [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which doesn't use cookies.
+        It sees the page address, the site that linked here, load times, and general details such as browser and country.
+        It never receives your statements, transactions, file names or passwords.
+        """
+        )
 
 with banks_tab:
     st.markdown(SUPPORTED_BANKS)
