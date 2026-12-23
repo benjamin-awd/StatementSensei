@@ -8,7 +8,7 @@ on:
     paths:
       - Dockerfile
       - pyproject.toml
-      - requirements.txt
+      - uv.lock
       - README.md
       - entrypoint.py
       - tesseract.cfg

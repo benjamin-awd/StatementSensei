@@ -30,8 +30,7 @@ jobs:
 
       - name: Install StatementSensei dependencies
         run: |
-          uv venv
-          uv sync --group dev
+          uv sync --locked
 
       - name: Run CI
         run: |

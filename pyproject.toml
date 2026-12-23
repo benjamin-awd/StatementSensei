@@ -11,16 +11,12 @@ dependencies = [
     "pymupdf>=1.26.0",
     "monopoly-core==0.24.0",
     "pydantic-settings>=2.0.0",
+    "ocrmypdf>=16.10.2",
 ]
 name = "statement-sensei"
 version = "0.10.15"
 description = "PDF to CSV conversion for your bank statements"
 readme = "README.md"
-
-[project.optional-dependencies]
-ocr = [
-    "ocrmypdf>=16.10.2",
-]
 
 [build-system]
 requires = ["pdm-backend"]
