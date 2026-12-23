@@ -13,6 +13,7 @@ import streamlit as st
 from monopoly.pdf import MissingPasswordError, PdfDocument
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
+from webapp.analytics import add_analytics
 from webapp.constants import APP_DESCRIPTION
 from webapp.helpers import parse_bank_statement, show_df, show_notices, update_transactions
 from webapp.logo import logo
@@ -37,6 +38,7 @@ def main() -> None:
             st.Page("pages/2_about.py", title="About", icon=":material/info:", url_path="about"),
         ]
     )
+    add_analytics()
     page.run()
 
 

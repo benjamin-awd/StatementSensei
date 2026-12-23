@@ -222,3 +222,17 @@ def test_imports_this_checkout_over_an_installed_copy(tmp_path):
         check=True,
     )
     assert result.stdout.strip().endswith(str(app_path.parent / "helpers.py"))
+
+
+@pytest.mark.parametrize("token", ["", "abc123"])
+def test_analytics_only_with_token(token):
+    at = AppTest.from_file("../webapp/app.py", default_timeout=60)
+    if token:
+        at.secrets["CF_ANALYTICS_TOKEN"] = token
+    at.run()
+    assert not at.exception
+    assert any("cloudflareinsights" in html.proto.body for html in at.get("html")) == bool(token)
+
+    at.switch_page("pages/2_about.py").run()
+    assert not at.exception
+    assert any("Cloudflare Web Analytics" in markdown.value for markdown in at.markdown) == bool(token)
