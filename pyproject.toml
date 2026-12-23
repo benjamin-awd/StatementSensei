@@ -14,7 +14,7 @@ dependencies = [
     "ocrmypdf>=16.10.2,<17",
 ]
 name = "statement-sensei"
-version = "0.10.15"
+version = "0.10.16"
 description = "PDF to CSV conversion for your bank statements"
 readme = "README.md"
 

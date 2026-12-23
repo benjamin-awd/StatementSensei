@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.10.16](https://github.com/benjamin-awd/StatementSensei/compare/v0.10.15...v0.10.16) (2026-12-23)
+
+
+### Features
+
+* editable transactions, date filter and dev deploy comments ([efd3a8e](https://github.com/benjamin-awd/StatementSensei/commit/efd3a8efce95e0baed3e411c40276b5ace17041e))
+* editable transactions, date filter and dev deploy comments ([eadc5c0](https://github.com/benjamin-awd/StatementSensei/commit/eadc5c0777ed41b02bedef88ff4246952a46b7de))
+* **webapp:** add Cloudflare Web Analytics to the hosted app ([cea4083](https://github.com/benjamin-awd/StatementSensei/commit/cea4083b601869e14d6237e4b8b09c77e6526c30))
+
+
+### Bug Fixes
+
+* always run the checked-out code on Streamlit Community Cloud ([935e350](https://github.com/benjamin-awd/StatementSensei/commit/935e3506e105a9d3d156a79ea829bb08cc344582))
+* always run the checked-out code on Streamlit Community Cloud ([fa6495a](https://github.com/benjamin-awd/StatementSensei/commit/fa6495a9d072850909c7d1a11d4414fe42b34e55))
+* read scanned statements with OCR instead of crashing ([039745c](https://github.com/benjamin-awd/StatementSensei/commit/039745c760e9b46692f0d266ccd684b258c14d33))
+* read scanned statements with OCR instead of crashing ([ea79169](https://github.com/benjamin-awd/StatementSensei/commit/ea7916956570a50a41f4dad1316cb4bc4baf9104))
+
+
+### Build System
+
+* **deps:** bump cookie from 0.18.2 to 0.18.3 in /tauri/src-tauri in the cargo group across 1 directory ([8dedd2a](https://github.com/benjamin-awd/StatementSensei/commit/8dedd2a479b5a44112fa11d9e60caf818c031972))
+* **deps:** bump cross-spawn ([7a618f2](https://github.com/benjamin-awd/StatementSensei/commit/7a618f285a444c58bf35dbdf228018ae5d831e1f))
+* **deps:** bump cross-spawn from 7.0.3 to 7.1.2 in /tauri in the npm_and_yarn group across 1 directory ([19ea302](https://github.com/benjamin-awd/StatementSensei/commit/19ea302c21f1119637ce918a025d4b4e94be7f7d))
+* **deps:** bump streamlit to 1.69.0 ([a210cb9](https://github.com/benjamin-awd/StatementSensei/commit/a210cb97871fba16c867ef70d4a81973e05452ee))
+* **deps:** bump streamlit to 1.69.0 ([d4b6205](https://github.com/benjamin-awd/StatementSensei/commit/d4b6205401416fffc17a1ea62f40ef4d04b45be2))
+* **deps:** bump the actions group across 1 directory with 11 updates ([12f2ac7](https://github.com/benjamin-awd/StatementSensei/commit/12f2ac70dbbc82085b843dfa2e6e36746f138b5f))
+* **deps:** pin monopoly-core 0.24.0 in requirements.txt ([39bfc8f](https://github.com/benjamin-awd/StatementSensei/commit/39bfc8f82158d31a3ef0270202bca72519892a47))
+* **deps:** update dependency monopoly-core to v0.24.0 ([bcae220](https://github.com/benjamin-awd/StatementSensei/commit/bcae220681f9fb3ecaef42c74bd2213a9978d7de))
+* **deps:** update dependency monopoly-core to v0.24.0 ([37368fb](https://github.com/benjamin-awd/StatementSensei/commit/37368fbd442bcce828e3ca334e136e8096026dd9))
+* **deps:** update desktop app dependencies with known vulnerabilities ([d43672a](https://github.com/benjamin-awd/StatementSensei/commit/d43672abc5b88dcc711ceb24d8039af5fb9a7a27))
+* install from uv.lock and auto-merge monopoly-core bumps ([be1cfaf](https://github.com/benjamin-awd/StatementSensei/commit/be1cfaf6fe4773d6560c145085d270134fa2b2d1))
+* install from uv.lock and auto-merge monopoly-core bumps ([de9c85f](https://github.com/benjamin-awd/StatementSensei/commit/de9c85fec593560f8f50769805a932ddfdd2c14f))
+
 ## [0.10.15](https://github.com/benjamin-awd/StatementSensei/compare/v0.10.14...v0.10.15) (2026-12-15)
 
 
