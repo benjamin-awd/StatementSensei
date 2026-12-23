@@ -10,6 +10,12 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+# A new push replaces this PR's older runs, so they don't hold up the queue for the dev app.
+# Other PRs aren't affected; they take turns through the deploy job's own group.
+concurrency:
+  group: deploy-dev-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
