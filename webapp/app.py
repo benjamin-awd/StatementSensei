@@ -4,7 +4,7 @@ from monopoly.pdf import MissingPasswordError, PdfDocument
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
 from webapp.constants import APP_DESCRIPTION
-from webapp.helpers import create_df, parse_bank_statement, show_df, show_notices
+from webapp.helpers import parse_bank_statement, show_df, show_notices, update_transactions
 from webapp.logo import logo
 from webapp.models import ProcessedFile
 
@@ -12,30 +12,43 @@ from webapp.models import ProcessedFile
 PBAR_MIN_FILES = 4
 
 
-def app() -> pd.DataFrame:
+def main() -> None:
     st.set_page_config(page_title="Statement Sensei", layout="wide")
+    # explicit url paths keep existing links working
+    page = st.navigation(
+        [
+            st.Page("pages/0_convert.py", title="Convert", icon=":material/table_convert:", default=True),
+            st.Page(
+                "pages/1_visualizations.py",
+                title="Visualizations",
+                icon=":material/bar_chart:",
+                url_path="visualizations",
+            ),
+            st.Page("pages/2_about.py", title="About", icon=":material/info:", url_path="about"),
+        ]
+    )
+    page.run()
+
+
+def app() -> pd.DataFrame | None:
     st.image(logo, width=450)
     st.markdown(APP_DESCRIPTION)
 
     files = get_files()
 
-    df = None
-    if "df" in st.session_state:
-        df = st.session_state["df"]
-
     if files:
         processed_files = process_files(files)
 
         if processed_files:
-            df = create_df(processed_files)
+            update_transactions(processed_files)
 
-    if df is not None:
-        show_df(df)
+    if "df" not in st.session_state:
+        return None
 
-    return df
+    return show_df()
 
 
-def process_files(uploaded_files: list[UploadedFile]) -> list[ProcessedFile] | None:
+def process_files(uploaded_files: list[UploadedFile]) -> dict[str, ProcessedFile]:
     num_files = len(uploaded_files)
     show_pbar = num_files > PBAR_MIN_FILES
 
@@ -47,7 +60,7 @@ def process_files(uploaded_files: list[UploadedFile]) -> list[ProcessedFile] | N
     for file_id in cache.keys() - current_ids:
         del cache[file_id]
 
-    processed_files = []
+    processed_files = {}
     for i, file in enumerate(uploaded_files):
         if pbar:
             pbar.progress(i / num_files, text=f"Processing {file.name}")
@@ -60,7 +73,7 @@ def process_files(uploaded_files: list[UploadedFile]) -> list[ProcessedFile] | N
 
         processed_file = cache[file.file_id]
         show_notices(processed_file)
-        processed_files.append(processed_file)
+        processed_files[file.file_id] = processed_file
 
     if pbar:
         pbar.empty()
@@ -125,4 +138,4 @@ def get_files() -> list[UploadedFile]:
 
 
 if __name__ == "__main__":
-    app()
+    main()
