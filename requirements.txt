@@ -71,7 +71,7 @@ markupsafe==3.0.4
     # via jinja2
 mdurl==0.1.2
     # via markdown-it-py
-monopoly-core==0.23.9
+monopoly-core==0.24.0
     # via statement-sensei
 narwhals==2.31.0
     # via
