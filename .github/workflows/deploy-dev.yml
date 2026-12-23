@@ -10,11 +10,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
-# Let a running check finish, so one PR's deploy doesn't fail another PR's checks
-concurrency:
-  group: deploy-dev
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -26,6 +21,15 @@ jobs:
     # PRs from outside forks can't read secrets; drafts aren't ready to show
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # One PR on dev at a time, in turn. This is set on the job because a queued workflow doesn't
+    # show up as a check, so Renovate could merge a PR before its dev check had started.
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      pushed: ${{ steps.push.outcome }}
     environment:
       name: dev
       url: https://statementsensei-dev.streamlit.app/
@@ -67,6 +71,7 @@ jobs:
 
       # DEV_FORK_DEPLOY_KEY is the private half of a write-enabled deploy key on the dev fork
       - name: Push to the dev fork
+        id: push
         env:
           DEPLOY_KEY: ${{ secrets.DEV_FORK_DEPLOY_KEY }}
         run: |
@@ -78,16 +83,6 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
           git push --force "git@github.com:${DEV_REPO}.git" HEAD:refs/heads/main
           rm -f "$key"
-
-  smoke-test:
-    needs: deploy
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
@@ -105,9 +100,9 @@ jobs:
             --app-url https://statementsensei-dev.streamlit.app \
             --expected-build "$HEAD_SHA" --version-timeout-minutes 12 --poll-seconds 10
 
-  # Separate from the smoke test, so code from the PR never runs with a token that can write
+  # Separate from the job above, so code from the PR never runs with a token that can write
   comment:
-    needs: [deploy, smoke-test]
+    needs: deploy
     if: ${{ !cancelled() && needs.deploy.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
@@ -118,14 +113,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          DEPLOY_RESULT: ${{ needs.deploy.result }}
-          SMOKE_RESULT: ${{ needs.smoke-test.result }}
+          PUSH_RESULT: ${{ needs.deploy.outputs.pushed }}
+          JOB_RESULT: ${{ needs.deploy.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           marker="<!-- deploy-dev -->"
-          if [ "$DEPLOY_RESULT" != "success" ]; then
+          if [ "$PUSH_RESULT" != "success" ]; then
             status="❌ Deploy to dev failed"
-          elif [ "$SMOKE_RESULT" != "success" ]; then
+          elif [ "$JOB_RESULT" != "success" ]; then
             status="❌ Pushed to dev, but the smoke test failed"
           else
             status="✅ Live on dev, smoke test passed"
