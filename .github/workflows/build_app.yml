@@ -19,6 +19,9 @@ on:
         description: Existing release tag to build and attach the bundles to (optional)
         required: false
 
+permissions:
+  contents: read
+
 defaults:
   run:
     shell: bash
@@ -42,13 +45,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           ref: ${{ inputs.tag }}
 
       - name: Setup Conda (windows)
         if: matrix.os-target.os == 'windows-latest'
-        uses: s-weigand/setup-conda@v1
+        uses: s-weigand/setup-conda@7e8fd4c763d3ccb2296fe2a06814d45b3e447dc7 # v1.2.4
         with:
           activate-conda: false
 
@@ -61,14 +65,14 @@ jobs:
           conda list
 
       - name: Install ocrmypdf dependencies (windows)
-        uses: MinoruSekine/setup-scoop@v4.0.1
+        uses: MinoruSekine/setup-scoop@80f7f261b2e62af5d7450c85317b194046aa91f5 # v4.0.1
         if: matrix.os-target.os == 'windows-latest'
         with:
           apps: tesseract pdfquant ghostscript
 
       - name: Setup brew (mac)
         if: matrix.os-target.os == 'macos-latest'
-        uses: Homebrew/actions/setup-homebrew@main
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # main
 
       - name: Install pdftotext dependencies (mac)
         if: matrix.os-target.os == 'macos-latest'
@@ -81,19 +85,19 @@ jobs:
           sudo apt-get install build-essential libpoppler-cpp-dev pkg-config ocrmypdf
 
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: stable
           target: ${{ matrix.os-target.target }}
 
       - name: Set up Python 3.11
         id: setup-python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
         with:
           python-version: "3.11"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
 
       - name: Set up Python
         run: uv python install
@@ -131,7 +135,7 @@ jobs:
           sudo apt-get install -y javascriptcoregtk-4.1 libsoup-3.0 webkit2gtk-4.1
 
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: 9.0.6
           run_install: false
@@ -146,7 +150,7 @@ jobs:
 
       - name: Upload tauri app
         id: artifact_upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: statementsensei-${{ matrix.os-target.target }}
           path: |
@@ -163,7 +167,7 @@ jobs:
       contents: write
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: ./artifacts
           pattern: statementsensei-*

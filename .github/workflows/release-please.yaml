@@ -5,9 +5,7 @@ on:
     branches:
       - main
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 # Runs one at a time so two pushes to main never race on the release PR branch.
 concurrency:
@@ -20,6 +18,9 @@ env:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -28,7 +29,7 @@ jobs:
     steps:
       - name: Run release-please
         id: release
-        uses: googleapis/release-please-action@v5
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           # RELEASE_PLEASE_TOKEN is an optional PAT. With it, the release PR
           # runs ci.yaml like any other PR. The default GITHUB_TOKEN works too,
@@ -45,12 +46,14 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.prs_created == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout the release PR branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
       # release-please force-pushes the branch whenever the release PR
       # changes, which drops this job's commit. A branch that still ends with
@@ -64,7 +67,7 @@ jobs:
 
       - name: Install uv
         if: steps.check.outputs.current != 'true'
-        uses: astral-sh/setup-uv@v7
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
 
       - name: Update supported banks
         if: steps.check.outputs.current != 'true'
@@ -76,6 +79,11 @@ jobs:
 
       - name: Commit and push the artifacts
         if: steps.check.outputs.current != 'true'
+        # Only this step gets the token, so the scripts above can't read it from
+        # the git config.
+        env:
+          TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -85,7 +93,7 @@ jobs:
             exit 0
           fi
           git commit -m "$ARTIFACTS_COMMIT_MESSAGE"
-          git push
+          git push "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
 
   # Tags created with the default GITHUB_TOKEN do not trigger other
   # workflows, so the release builds are called here directly.
@@ -97,7 +105,9 @@ jobs:
     uses: ./.github/workflows/publish.yml
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
-    secrets: inherit
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   desktop:
     needs: release-please
