@@ -14,6 +14,8 @@ on:
 concurrency:
   group: deploy-dev
   cancel-in-progress: false
+  # keep every waiting run too; by default a newer one cancels it
+  queue: max
 
 permissions:
   contents: read
