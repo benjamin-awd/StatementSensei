@@ -3,12 +3,15 @@
 Smoke test for the deployed Streamlit app.
 
 Checks, in order:
-1. (optional) the About page reports ``--expected-version``, polling until it does.
+1. (optional) the About page reports ``--expected-version`` or ``--expected-build``, polling until it does.
    Streamlit Community Cloud redeploys on its own after a push to main and has no
    deploy API, so the live page is the only signal that a release is served.
 2. ``/healthz`` returns 200.
 3. The app loads without an error page.
 4. Uploading the example statement renders a transactions table.
+
+Streamlit Community Cloud puts idle apps to sleep, and a push doesn't wake them, so a sleeping
+app is woken up first.
 
 Streamlit renders pages in the browser over a websocket, so the checks drive a real
 browser rather than fetching HTML. Failures are printed as GitHub Actions ``::error::``
@@ -28,8 +31,10 @@ DEFAULT_APP_URL = "https://statementsensei.streamlit.app"
 EXAMPLE_STATEMENT = Path("docs/example_statement.pdf")
 LOAD_TIMEOUT_MS = 60_000
 RENDER_WAIT_MS = 5_000
+WAKE_TIMEOUT_SECONDS = 300
 HTTP_OK = 200
 VERSION_PATTERN = re.compile(r"StatementSensei v(\S+)")
+BUILD_PATTERN = re.compile(r"Build ([0-9a-f]{40})")
 
 
 class SmokeTestError(Exception):
@@ -70,23 +75,43 @@ def badge_alts(page: Page) -> str:
     return "\n".join(alts)
 
 
-def wait_for_version(page: Page, app_url: str, expected: str, timeout_minutes: float, poll_seconds: float) -> None:
+def wake_if_asleep(page: Page) -> None:
+    button = page.get_by_test_id("wakeup-button-viewer")
+    if not button.count():
+        return
+    log("App is asleep, waking it up")
+    button.click()
+    deadline = time.monotonic() + WAKE_TIMEOUT_SECONDS
+    while time.monotonic() < deadline:
+        page.wait_for_timeout(RENDER_WAIT_MS)
+        if app_root(page).locator('[data-testid="stApp"]').count():
+            log("App is awake")
+            return
+    msg = f"App did not wake up within {WAKE_TIMEOUT_SECONDS} seconds"
+    raise SmokeTestError(msg)
+
+
+def wait_for_deploy(  # noqa: PLR0913
+    page: Page, app_url: str, expected: str, pattern: re.Pattern, timeout_minutes: float, poll_seconds: float
+) -> None:
+    """Poll the About page until the version or build matched by ``pattern`` is the expected one."""
     deadline = time.monotonic() + timeout_minutes * 60
     seen = "nothing yet"
     while time.monotonic() < deadline:
         try:
             page.goto(f"{app_url}/about", timeout=LOAD_TIMEOUT_MS)
             page.wait_for_timeout(RENDER_WAIT_MS)
-            match = VERSION_PATTERN.search(badge_alts(page))
-            seen = match.group(1) if match else "no version on the page"
+            wake_if_asleep(page)
+            match = pattern.search(f"{badge_alts(page)}\n{page_text(page)}")
+            seen = match.group(1) if match else "no match on the page"
             if seen == expected:
-                log(f"Deployed version is {expected}")
+                log(f"Deployed: {expected}")
                 return
         except PlaywrightError as err:
             seen = f"load error: {str(err).splitlines()[0]}"
         log(f"Waiting for {expected}, saw {seen}")
         time.sleep(poll_seconds)
-    msg = f"Version {expected} was not deployed within {timeout_minutes:g} minutes (last saw {seen})"
+    msg = f"{expected} was not deployed within {timeout_minutes:g} minutes (last saw {seen})"
     raise SmokeTestError(msg)
 
 
@@ -101,6 +126,7 @@ def check_health(page: Page, app_url: str) -> None:
 def check_app_loads(page: Page, app_url: str) -> None:
     page.goto(f"{app_url}/", timeout=LOAD_TIMEOUT_MS)
     page.wait_for_timeout(RENDER_WAIT_MS)
+    wake_if_asleep(page)
     body = page.locator("body").inner_text()
     if "Error" in body:
         raise SmokeTestError(body.strip())
@@ -122,6 +148,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--app-url", default=DEFAULT_APP_URL)
     parser.add_argument("--expected-version", default="", help='wait for this version first, e.g. "v0.10.6"')
+    parser.add_argument("--expected-build", default="", help="wait for this commit SHA first (dev deploys only)")
     parser.add_argument("--version-timeout-minutes", type=float, default=20)
     parser.add_argument("--poll-seconds", type=float, default=30)
     args = parser.parse_args()
@@ -133,8 +160,9 @@ def main() -> int:
         browser = playwright.chromium.launch()
         page = browser.new_page()
         try:
-            if expected:
-                wait_for_version(page, app_url, expected, args.version_timeout_minutes, args.poll_seconds)
+            for value, pattern in ((expected, VERSION_PATTERN), (args.expected_build, BUILD_PATTERN)):
+                if value:
+                    wait_for_deploy(page, app_url, value, pattern, args.version_timeout_minutes, args.poll_seconds)
             check_health(page, app_url)
             check_app_loads(page, app_url)
             check_statement_processes(page)

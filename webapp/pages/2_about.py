@@ -5,6 +5,7 @@ from importlib.metadata import version
 
 import streamlit as st
 
+from webapp.build import BUILD_SHA
 from webapp.constants import SUPPORTED_BANKS
 
 st.markdown("# About")
@@ -44,6 +45,10 @@ st.markdown(
     + "&nbsp;&nbsp;&nbsp;"
     + badge_link("monopoly", version("monopoly-core"), "https://github.com/benjamin-awd/monopoly", "#007ec6")
 )
+
+if BUILD_SHA:
+    # the smoke test reads this to tell when a dev deploy is live
+    st.caption(f"Build {BUILD_SHA}")
 
 faq_tab, banks_tab, contact_tab = st.tabs(["FAQ", "Supported banks", "Contact"])
 
