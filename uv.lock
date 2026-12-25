@@ -562,7 +562,7 @@ wheels = [
 
 [[package]]
 name = "monopoly-core"
-version = "0.24.0"
+version = "0.24.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -575,9 +575,9 @@ dependencies = [
     { name = "tabulate" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c4/05/6f6a68ff674afbc161671c0c2d09f7b342fe5fa90cfab5e5f6e04ce1eec7/monopoly_core-0.24.0.tar.gz", hash = "sha256:99966f4df5ffa6577c238780bd3791350b80bbe8ed18e2db964acbe06c27ebd6", size = 398481, upload-time = "2026-12-23T05:57:04.453Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/56/2942c4566817d03955d426fe27135080be890f9b629199b619118864fca7/monopoly_core-0.24.1.tar.gz", hash = "sha256:e701b9ed9e433204697e8477448d558c47e08e8eaf6fd4fdbee2ba3d12035c35", size = 403833, upload-time = "2026-12-25T07:52:35.729Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/ed/0737f60185570f98f40192f2974af5b468ce60715e6eae4e237f73194ad3/monopoly_core-0.24.0-py3-none-any.whl", hash = "sha256:563b76e7662514ffa3e345fd63d98a6f4023850cdad50e539bc1653c5dc44f0a", size = 314303, upload-time = "2026-12-23T05:57:03.258Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/23/c3277cf5d39aa07356e0d13b910456761385573f4c012a6cc1e04be9c35e/monopoly_core-0.24.1-py3-none-any.whl", hash = "sha256:20728efc9e9682edc4e409232819d957cfad7cb437055125fe9ce060847c1462", size = 317134, upload-time = "2026-12-25T07:52:34.382Z" },
 ]
 
 [[package]]
@@ -1605,7 +1605,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "monopoly-core", specifier = "==0.24.0" },
+    { name = "monopoly-core", specifier = "==0.24.1" },
     { name = "ocrmypdf", specifier = ">=16.10.2,<17" },
     { name = "pdftotext", specifier = ">=3.0.0" },
     { name = "plotly", specifier = ">=6.1.2" },
