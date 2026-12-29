@@ -114,14 +114,14 @@ echo 'PDF_PASSWORDS=["foo"]' > .env
 ```
 
 # Sending statements to Sure
-Credit card statements can be sent straight to a [Sure](https://github.com/we-promise/sure) server. Create an API key with read and write access in Sure, then set these environment variables (or add them to the .env file) before starting the app:
+Credit card and checking account statements can be sent straight to a [Sure](https://github.com/we-promise/sure) server. Create an API key with read and write access in Sure, then set these environment variables (or add them to the .env file) before starting the app:
 
 ```sh
 export SURE_URL='https://sure.example.com'
 export SURE_API_KEY='your-api-key'
 ```
 
-A "Send to Sure" section then appears below the transactions, where you can pick a credit card for each statement. The previous balance row is left out, so that old debt isn't counted twice. Statements are sent as drafts to review in Sure, unless you choose to import them immediately.
+A "Send to Sure" section then appears below the transactions, where you can pick a credit card or checking account for each statement. The previous balance row on credit card statements is left out, so that old debt isn't counted twice. Statements are sent as drafts to review in Sure, unless you choose to import them immediately.
 
 > [!WARNING]
 > Anyone who can open the app can send transactions using this API key, so don't set it on a publicly accessible server.
@@ -150,4 +150,4 @@ for path in Path("statements/my-card").glob("*.pdf"):
 # Features
 - Supports uploading multiple bank statements
 - Allows unlocking of PDFs using user-provided credentials via the frontend
-- Sends credit card statements to Sure
+- Sends credit card and checking account statements to Sure

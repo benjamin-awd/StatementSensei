@@ -42,10 +42,16 @@ class SureAccount:
     name: str
     currency: str
     account_type: str | None
+    subtype: str | None = None
 
     @property
     def is_credit_card(self) -> bool:
         return self.account_type == "credit_card"
+
+    @property
+    def is_checking(self) -> bool:
+        # Sure's own default for bank accounts without a subtype is checking
+        return self.account_type == "depository" and self.subtype in ("checking", None)
 
 
 @dataclass(frozen=True)
@@ -79,6 +85,7 @@ class SureClient:
                     name=account["name"],
                     currency=account["currency"],
                     account_type=account["account_type"],
+                    subtype=account.get("subtype") or None,
                 )
                 for account in body["accounts"]
             ]
@@ -108,7 +115,8 @@ class SureClient:
                 "date_format": "%Y-%m-%d",
                 "number_format": "1,234.56",
                 "signage_convention": "inflows_positive",
-                "publish": publish,
+                # Sure compares this to the string "true", and ignores a JSON boolean
+                "publish": "true" if publish else "false",
             },
         )
         data = body["data"]
