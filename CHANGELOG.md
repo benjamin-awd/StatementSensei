@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.17](https://github.com/benjamin-awd/StatementSensei/compare/v0.10.16...v0.10.17) (2026-12-31)
+
+
+### Build System
+
+* **deps:** update dependency monopoly-core to v0.25.0 ([17ba0bc](https://github.com/benjamin-awd/StatementSensei/commit/17ba0bc98e5a242f04eba6f3cea0c023a5d93400))
+
 ## [0.10.16](https://github.com/benjamin-awd/StatementSensei/compare/v0.10.15...v0.10.16) (2026-12-23)
 
 
